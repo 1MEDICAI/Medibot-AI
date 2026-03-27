@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediBot Chatbot</title>
+</head>
+<body>
+    <h1>Welcome to MediBot!</h1>
+    <div id="chat-container">
+        <textarea id="chat-log" rows="20" cols="50" disabled></textarea><br>
+        <input type="text" id="user-input" placeholder="Type your message..." />
+        <button id="send-btn">Send</button>
+    </div>
+    <script>
+        const sendButton = document.getElementById('send-btn');
+        const userInput = document.getElementById('user-input');
+        const chatLog = document.getElementById('chat-log');
+
+        sendButton.addEventListener('click', function() {
+            const userMessage = userInput.value;
+            chatLog.value += 'You: ' + userMessage + '\n';
+            userInput.value = '';
+            // Simulate MediBot response
+            setTimeout(() => {
+                chatLog.value += 'MediBot: Hello! How can I assist you today?\n';
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
