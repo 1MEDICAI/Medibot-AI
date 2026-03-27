@@ -1,31 +1,226 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MediBot Chatbot</title>
+  <title>MediBot</title>
+  <meta charset="UTF-8">
+  <style>
+    /* Dark mode & minimalist design */
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #1e1e1e;
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    /* Chat container */
+    .chat-container {
+      width: 480px;
+      max-width: 95%;
+      background: #2a2a2a;
+      border-radius: 25px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Chat box */
+    .chat-box {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      max-height: 550px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Chat bubbles */
+    .user-msg, .bot-msg {
+      padding: 14px 20px;
+      border-radius: 25px;
+      max-width: 75%;
+      word-wrap: break-word;
+      line-height: 1.5;
+    }
+
+    .user-msg {
+      background: #4a90e2;
+      align-self: flex-end;
+      color: #ffffff;
+    }
+
+    .bot-msg {
+      background: #3a3a3a;
+      align-self: flex-start;
+      color: #f0f0f0;
+      white-space: pre-wrap;
+    }
+
+    /* Input area */
+    .input-area {
+      display: flex;
+      border-top: 1px solid #444;
+    }
+
+    .input-area input {
+      flex: 1;
+      padding: 15px;
+      border: none;
+      outline: none;
+      font-size: 16px;
+      background: #1e1e1e;
+      color: #fff;
+    }
+
+    .input-area button {
+      padding: 0 20px;
+      border: none;
+      background: #4a90e2;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .input-area button:hover {
+      background: #357ab8;
+    }
+  </style>
 </head>
 <body>
-    <h1>Welcome to MediBot!</h1>
-    <div id="chat-container">
-        <textarea id="chat-log" rows="20" cols="50" disabled></textarea><br>
-        <input type="text" id="user-input" placeholder="Type your message..." />
-        <button id="send-btn">Send</button>
-    </div>
-    <script>
-        const sendButton = document.getElementById('send-btn');
-        const userInput = document.getElementById('user-input');
-        const chatLog = document.getElementById('chat-log');
 
-        sendButton.addEventListener('click', function() {
-            const userMessage = userInput.value;
-            chatLog.value += 'You: ' + userMessage + '\n';
-            userInput.value = '';
-            // Simulate MediBot response
-            setTimeout(() => {
-                chatLog.value += 'MediBot: Hello! How can I assist you today?\n';
-            }, 1000);
-        });
-    </script>
+<div class="chat-container">
+  <div class="chat-box" id="chat-box"></div>
+  <div class="input-area">
+    <input type="text" id="user-input" placeholder="Describe your symptoms..." />
+    <button onclick="sendMessage()">Send</button>
+  </div>
+</div>
+
+<script>
+const chatBox = document.getElementById("chat-box");
+
+function sendMessage() {
+  const userInput = document.getElementById("user-input").value.trim();
+  if(!userInput) return;
+
+  appendMessage(userInput, 'user');
+  document.getElementById("user-input").value = "";
+
+  // Typing simulation
+  const botDiv = document.createElement("div");
+  botDiv.className = 'bot-msg';
+  botDiv.textContent = "";
+  chatBox.appendChild(botDiv);
+  chatBox.scrollTop = chatBox.scrollHeight;
+
+  const response = getBotResponse(userInput);
+  let i = 0;
+
+  function typeResponse() {
+    if(i < response.length) {
+      botDiv.textContent += response[i];
+      i++;
+      chatBox.scrollTop = chatBox.scrollHeight;
+      setTimeout(typeResponse, 25);
+    }
+  }
+  typeResponse();
+}
+
+function appendMessage(message, sender) {
+  const msgDiv = document.createElement("div");
+  msgDiv.textContent = message;
+  msgDiv.className = sender === 'user' ? 'user-msg' : 'bot-msg';
+  chatBox.appendChild(msgDiv);
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function getBotResponse(input) {
+  input = input.toLowerCase();
+  let responses = [];
+
+  // Serious emergency symptoms
+  if(input.includes("chest pain") || input.includes("can't breathe") || input.includes("severe bleeding") || input.includes("faint")) {
+    return "⚠️ This may be serious. Please seek emergency medical care immediately.\n\nThis is not medical advice. Always consult a healthcare professional.";
+  }
+
+  // Minor/common symptoms
+  if(input.includes("headache") || input.includes("throbbing")) {
+    responses.push(
+      "💆‍♂️ Headache tips:",
+      "- Rest in a quiet, dark room",
+      "- Drink plenty of water 💧",
+      "- Apply a cool compress if throbbing",
+      "- Take breaks from screens or bright lights"
+    );
+  }
+
+  if(input.includes("sore throat") || input.includes("throat pain")) {
+    responses.push(
+      "🫁 Sore throat care:",
+      "- Gargle with warm salt water",
+      "- Drink warm teas or fluids",
+      "- Rest your voice",
+      "- Use lozenges if helpful"
+    );
+  }
+
+  if(input.includes("stomach pain") || input.includes("nausea")) {
+    responses.push(
+      "🤢 Stomach discomfort suggestions:",
+      "- Rest and avoid heavy meals",
+      "- Drink clear fluids",
+      "- Eat light, bland foods",
+      "- Gentle movement may help digestion"
+    );
+  }
+
+  if(input.includes("cut") || input.includes("scrape") || input.includes("burn") || input.includes("finger cut")) {
+    responses.push(
+      "🩹 For minor cuts, scrapes, or burns:",
+      "- Wash gently with soap and water",
+      "- Apply antiseptic or ointment",
+      "- Cover with a clean bandage",
+      "- Monitor for signs of infection"
+    );
+  }
+
+  if(input.includes("cold") || input.includes("flu") || input.includes("sick") || input.includes("fever")) {
+    responses.push(
+      "🤒 Feeling unwell?",
+      "- Rest and hydrate 💧",
+      "- Eat light, nourishing meals",
+      "- Monitor symptoms and track temperature",
+      "- If mild, your body may recover on its own"
+    );
+  }
+
+  // General fallback
+  if(responses.length === 0) {
+    responses.push(
+      "😊 Thanks for sharing! Can you tell me a bit more about your symptoms?",
+      "Even small details help me give better advice."
+    );
+  }
+
+  // Combine into a friendly, bullet-style response
+  let finalResponse = "Hello! I'm MediBot 🤖 here to give friendly advice:\n\n";
+  finalResponse += responses.join("\n");
+  finalResponse += "\n\nRemember, I'm not a medical professional. If you're unsure or symptoms worsen, please consult a healthcare provider.\n";
+
+  return finalResponse;
+}
+
+// Enter key to send
+document.getElementById("user-input").addEventListener("keypress", function(e) {
+  if(e.key === "Enter") sendMessage();
+});
+</script>
+
 </body>
 </html>
